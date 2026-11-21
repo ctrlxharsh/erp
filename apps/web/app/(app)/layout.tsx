@@ -1,3 +1,4 @@
+import { permissionsFor } from "@erp/domain";
 import { TRPCError } from "@trpc/server";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
@@ -15,13 +16,14 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     throw error;
   });
   const active = me.schools.find((school) => school.id === me.activeSchoolId);
-  // Permissions and logo of the active school (platform accounts have no school).
+  // Permissions come from the roles `me` already returned (no extra round trip); the API still
+  // checks every call. Platform accounts have no school.
   let permissions: string[] = [];
   let logoSrc: string | undefined;
   if (active) {
-    const [current, branding] = await Promise.all([api.school.current(), api.school.branding()]);
-    permissions = current.permissions;
-    if (branding.logoFileId) {
+    permissions = [...permissionsFor(active.roles)];
+    const branding = await api.school.branding().catch(() => null);
+    if (branding?.logoFileId) {
       logoSrc = (
         await api.files.downloadUrl({ fileId: branding.logoFileId }).catch(() => undefined)
       )?.url;

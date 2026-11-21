@@ -28,3 +28,24 @@ export function createAccessStore(db: Database): AccessStore {
     },
   };
 }
+
+/**
+ * Remembers each answer for the life of this store. Create one store per request so a page that
+ * calls several procedures reads access once. Never share one across requests.
+ */
+export function memoizeAccessStore(store: AccessStore): AccessStore {
+  const roles = new Map<string, ReturnType<AccessStore["getPlatformRole"]>>();
+  const memberships = new Map<string, ReturnType<AccessStore["getMemberships"]>>();
+  return {
+    getPlatformRole(userId) {
+      const hit = roles.get(userId) ?? store.getPlatformRole(userId);
+      roles.set(userId, hit);
+      return hit;
+    },
+    getMemberships(userId) {
+      const hit = memberships.get(userId) ?? store.getMemberships(userId);
+      memberships.set(userId, hit);
+      return hit;
+    },
+  };
+}

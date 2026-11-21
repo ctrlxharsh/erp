@@ -1,5 +1,5 @@
 export type { AccessStore, MembershipRecord, SchoolStatus } from "./access";
-export { createAccessStore } from "./access-store";
+export { createAccessStore, memoizeAccessStore } from "./access-store";
 export type { AuthAdmin } from "./auth-admin";
 export type { EmailMessage, EmailSender } from "./email";
 export { createNeonStorage } from "./neon-storage";

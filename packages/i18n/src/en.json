@@ -65,7 +65,8 @@
     "platformHint": "You are signed in as a platform account. Open Schools to manage schools.",
     "openSchools": "Open Schools",
     "view": "View",
-    "open": "Open"
+    "open": "Open",
+    "loading": "Loading"
   },
   "table": {
     "search": "Search",
